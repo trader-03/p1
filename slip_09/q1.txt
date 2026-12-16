@@ -1,0 +1,48 @@
+SLIP NO. 9 - Q.1
+Question: Implement Bitbucket Operations Using Git. Task 1: create a new repository on Bitbucket and clone it locally. Task 2: create a file example.txt, add and commit it, and create a branch feature. Task 3: push the feature branch to Bitbucket and create a pull request. Review and merge the pull request.
+======================================================================
+
+# ===== TASK 1: Create the repository and clone it =====
+# Bitbucket > Create > Repository > name: bitbucket-ops > Include a README: Yes > Create repository
+# Bitbucket Cloud no longer accepts account passwords or app passwords.
+# Create an API token: Profile > Account settings > Security > Create and manage API tokens
+# > Create API token with scopes (read:repository:bitbucket, write:repository:bitbucket,
+# read:pullrequest:bitbucket, write:pullrequest:bitbucket).
+# For git over HTTPS: username = your Atlassian account email, password = the API token.
+# If HTTPS is rejected, use an SSH key (Personal settings > SSH keys) and the git@bitbucket.org:... URL.
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+
+git clone https://bitbucket.org/YOUR_WORKSPACE/bitbucket-ops.git
+cd bitbucket-ops
+
+# ===== TASK 2: Create example.txt, commit it, create branch feature =====
+cat > example.txt <<'EOF'
+This is example.txt
+EOF
+git add example.txt
+git commit -m "Add example.txt"
+git push origin main
+
+git checkout -b feature
+# make a change on the feature branch so the pull request has something to merge
+cat >> example.txt <<'EOF'
+This line was added on the feature branch.
+EOF
+git add example.txt
+git commit -m "Update example.txt on feature branch"
+
+# ===== TASK 3: Push the feature branch and create a pull request =====
+git push -u origin feature
+
+# In the Bitbucket web interface:
+#  1. Pull requests > Create pull request
+#  2. Source: feature   Destination: main   > Create pull request
+#  3. Review the changes in the Diff tab, add a comment, click Approve
+#  4. Click Merge > Merge commit > Merge
+
+# Update the local main and verify
+git checkout main
+git pull origin main
+cat example.txt
+git log --oneline --graph --decorate

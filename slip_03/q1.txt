@@ -1,0 +1,120 @@
+SLIP NO. 3 - Q.1
+Question: Applying CI/CD Principles to Web Development Using Jenkins, Git and a Local HTTP Server (Apache or Nginx).
+======================================================================
+
+OVERVIEW OF THE PIPELINE
+Developer pushes code > GitHub webhook > Jenkins > Checkout > Build > Test > Deploy to local HTTP server
+CI = automatic build and test on every push.   CD = automatic deployment of a tested build.
+
+# STEP 1: Install and start the local HTTP server (Nginx)
+sudo apt update
+sudo apt install -y nginx
+sudo systemctl enable --now nginx
+curl http://localhost
+# Web root is /var/www/html. (Apache alternative: sudo apt install -y apache2 - same web root.)
+
+# STEP 2: Install Jenkins
+sudo apt update
+sudo apt install -y fontconfig openjdk-21-jre git
+java -version
+sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
+echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/" | sudo tee /etc/apt/sources.list.d/jenkins.list > /dev/null
+sudo apt update
+sudo apt install -y jenkins
+sudo systemctl enable --now jenkins
+sudo systemctl status jenkins
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+# Open http://localhost:8080 > paste the password > Install suggested plugins > create admin user
+
+# STEP 3: Let the jenkins user write to the web root, then restart Jenkins
+sudo chown -R jenkins:jenkins /var/www/html
+sudo systemctl restart jenkins
+
+# STEP 4: Configure Jenkins (web UI)
+#  Manage Jenkins > Plugins > Installed: make sure 'Git', 'GitHub' and 'Pipeline' plugins are present
+
+# STEP 5: Create the GitHub repository (devops-cicd) with the web page and Jenkinsfile
+mkdir devops-cicd && cd devops-cicd
+git init -b main
+cat > index.html <<'EOF'
+<!DOCTYPE html>
+<html>
+<head><title>DevOps Demo</title></head>
+<body>
+<h1>Hello, World! - DevOps Practical</h1>
+<p>Version 1</p>
+</body>
+</html>
+EOF
+
+cat > Jenkinsfile <<'EOF'
+pipeline {
+    agent any
+    triggers {
+        githubPush()
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'test -f index.html'
+                echo 'Build OK'
+            }
+        }
+        stage('Test') {
+            steps {
+                sh 'grep -q "<h1>" index.html'
+                echo 'Test OK'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                sh 'cp -f index.html /var/www/html/index.html'
+                echo 'Deployed to local web server'
+            }
+        }
+    }
+}
+EOF
+
+git add .
+git commit -m "Add web page and Jenkinsfile"
+git remote add origin https://github.com/YOUR_USERNAME/devops-cicd.git
+git push -u origin main
+
+# STEP 6: Create the Jenkins pipeline job
+#  New Item > name: web-cicd > Pipeline > OK
+#  Build Triggers: tick 'GitHub hook trigger for GITScm polling'
+#  Pipeline > Definition: Pipeline script from SCM > SCM: Git
+#  Repository URL: https://github.com/YOUR_USERNAME/devops-cicd.git > Branch: */main
+#  Script Path: Jenkinsfile > Save
+#  Click 'Build Now' once (the first run registers the trigger)
+
+# STEP 7: Webhook setup
+# GitHub cannot reach http://localhost:8080, so expose Jenkins with a tunnel (ngrok):
+sudo snap install ngrok
+ngrok config add-authtoken YOUR_NGROK_TOKEN
+ngrok http 8080
+# Copy the https forwarding URL, e.g. https://abcd-1234.ngrok-free.app
+# GitHub repo > Settings > Webhooks > Add webhook
+#   Payload URL : https://abcd-1234.ngrok-free.app/github-webhook/
+#   Content type: application/json
+#   Events      : Just the push event > Add webhook   (a green tick appears after the ping)
+# (Without a tunnel: use Build Triggers > Poll SCM with schedule H/2 * * * * instead.)
+
+# STEP 8: Execute build and deployment - push a change
+cd devops-cicd
+sed -i 's/Version 1/Version 2/' index.html
+git add index.html
+git commit -m "Update page to version 2"
+git push origin main
+# Jenkins starts a build automatically: Checkout > Build > Test > Deploy
+
+# STEP 9: Verify the deployment
+curl http://localhost
+# or open http://localhost in the browser: the page shows 'Version 2'.
+# Check Jenkins > web-cicd > Stage View / Console Output for the pipeline run.

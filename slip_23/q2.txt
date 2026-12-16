@@ -1,0 +1,56 @@
+SLIP NO. 23 - Q.2
+Question: Create a simple project and push it to a remote server (like GitHub) using git, perform some operations and display a chronological history of commits.
+======================================================================
+
+# STEP 1: Create an empty repository on GitHub (in the browser)
+# GitHub > '+' (top right) > New repository > name: my-project > Public > do NOT add README/.gitignore > Create repository
+
+# STEP 2: Authentication note
+# GitHub does not accept account passwords for git push.
+# When asked for a password, paste a Personal Access Token
+# (GitHub > Settings > Developer settings > Personal access tokens, scope: repo).
+# Alternative: SSH key, or run: gh auth login
+
+# STEP 3: Configure git identity (one time)
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+
+# STEP 4: Create the project and first commit
+mkdir my-project && cd my-project
+cat > app.py <<'EOF'
+print("Hello from my project")
+EOF
+git init -b main
+git add app.py
+git commit -m "Add app.py"
+
+# STEP 5: Connect to GitHub and push
+git remote add origin https://github.com/YOUR_USERNAME/my-project.git
+git push -u origin main
+
+# STEP 6: Perform some operations - edit, add new file, rename, delete, commit, push
+echo 'print("Second line")' >> app.py
+git status
+git diff
+git add app.py
+git commit -m "Update app.py with second line"
+
+cat > notes.txt <<'EOF'
+temporary notes
+EOF
+git add notes.txt
+git commit -m "Add notes.txt"
+
+git mv notes.txt docs.txt
+git commit -m "Rename notes.txt to docs.txt"
+
+git rm docs.txt
+git commit -m "Remove docs.txt"
+
+git push origin main
+
+# STEP 7: Display the chronological history of commits
+git log --oneline
+# oldest first (chronological order):
+git log --reverse --pretty=format:"%h | %an | %ad | %s" --date=short
+git log --oneline --graph --decorate

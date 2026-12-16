@@ -1,0 +1,37 @@
+pipeline {
+    agent any
+    triggers {
+        githubPush()
+    }
+    stages {
+        stage('Clone') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'mkdir -p build'
+                sh 'cp index.html build/'
+            }
+        }
+        stage('Archive') {
+            steps {
+                archiveArtifacts artifacts: 'build/**', fingerprint: true
+            }
+        }
+        stage('Deploy') {
+            steps {
+                sh 'cp -f build/index.html /var/www/html/index.html'
+            }
+        }
+    }
+    post {
+        success {
+            githubNotify context: 'jenkins/build', status: 'SUCCESS', description: 'Build and deploy succeeded', credentialsId: 'github-token', account: 'YOUR_USERNAME', repo: 'jenkins-github-demo', sha: env.GIT_COMMIT
+        }
+        failure {
+            githubNotify context: 'jenkins/build', status: 'FAILURE', description: 'Build failed', credentialsId: 'github-token', account: 'YOUR_USERNAME', repo: 'jenkins-github-demo', sha: env.GIT_COMMIT
+        }
+    }
+}

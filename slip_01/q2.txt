@@ -1,0 +1,67 @@
+SLIP NO. 1 - Q.2
+Question: Create a simple Java project using Maven, adding dependencies, and configuring the project's POM file and compile code using the Maven tool.
+======================================================================
+
+# STEP 1: Install JDK and Maven, verify
+sudo apt update
+sudo apt install -y default-jdk maven
+java -version
+mvn -version
+
+# STEP 2: Create the standard Maven project structure
+mkdir -p demo-app/src/main/java/com/example
+cd demo-app
+
+# STEP 3: Configure the POM file (groupId, artifactId, version, compiler release, dependency)
+cat > pom.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.example</groupId>
+  <artifactId>demo-app</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <packaging>jar</packaging>
+  <name>demo-app</name>
+  <properties>
+    <maven.compiler.release>11</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-lang3</artifactId>
+      <version>3.14.0</version>
+    </dependency>
+  </dependencies>
+</project>
+EOF
+
+# STEP 4: Write the Java source code (uses the commons-lang3 dependency)
+cat > src/main/java/com/example/App.java <<'EOF'
+package com.example;
+
+import org.apache.commons.lang3.StringUtils;
+
+public class App {
+    public static void main(String[] args) {
+        String msg = StringUtils.capitalize("hello, maven!");
+        System.out.println(msg);
+    }
+}
+EOF
+
+# STEP 5: Show the resolved dependencies (Maven downloads them from Maven Central into ~/.m2)
+mvn dependency:tree
+
+# STEP 6: Compile the code with Maven
+mvn clean compile
+ls target/classes/com/example
+
+# STEP 7: Run the compiled program
+mvn exec:java -Dexec.mainClass=com.example.App
+
+# Note: the same project can also be generated with
+#   mvn archetype:generate -DgroupId=com.example -DartifactId=demo-app -DarchetypeArtifactId=maven-archetype-quickstart -DarchetypeVersion=1.4 -DinteractiveMode=false
+# after which you replace the generated pom.xml with the one above (the old default targets Java 1.7).

@@ -1,0 +1,53 @@
+SLIP NO. 10 - Q.1
+Question: Install Docker and containerize a simple HTML (Hello, World!) page. Create a Dockerfile using the nginx base image, build and tag the image, run the container mapping host port 8080 to container port 80, confirm the page at localhost:8080, then stop and remove the container.
+======================================================================
+
+# STEP 1: Install Docker and verify
+sudo apt update
+sudo apt install -y docker.io
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER
+newgrp docker
+docker --version
+docker run hello-world
+
+# STEP 2: Create the project folder and the HTML page
+mkdir docker-web && cd docker-web
+cat > index.html <<'EOF'
+<!DOCTYPE html>
+<html>
+<head><title>DevOps Demo</title></head>
+<body>
+<h1>Hello, World! - DevOps Practical</h1>
+<p>Version 1</p>
+</body>
+</html>
+EOF
+
+# STEP 3: Create the Dockerfile (nginx base image, copy page to nginx default directory)
+cat > Dockerfile <<'EOF'
+FROM nginx:alpine
+COPY index.html /usr/share/nginx/html/index.html
+EXPOSE 80
+EOF
+
+# STEP 4: Build the image and tag it
+docker build -t my-web-app:1.0 .
+docker images
+
+# STEP 5: Run the container - host port 8080 -> container port 80
+docker run -d -p 8080:80 --name web-container my-web-app:1.0
+docker ps
+
+# STEP 6: Confirm the page is accessible
+curl http://localhost:8080
+# or open http://localhost:8080 in the browser
+
+# STEP 7: Stop and remove the container after testing
+docker logs web-container
+docker stop web-container
+docker rm web-container
+docker ps -a
+
+# Optional: remove the image
+docker rmi my-web-app:1.0

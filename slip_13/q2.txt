@@ -1,0 +1,118 @@
+SLIP NO. 13 - Q.2
+Question: Automated Deployment with Jenkins and GitHub. Task 1: install Jenkins and integrate it with a GitHub repository so a build triggers on every push. Task 2: create a Jenkins pipeline that clones the repository, builds a simple web application, archives the artifacts, and notifies GitHub of the build status. Task 3: deploy to a local web server using shell commands and set up a GitHub webhook to trigger Jenkins on push.
+======================================================================
+
+# ===== TASK 1: Install Jenkins and integrate with GitHub =====
+sudo apt update
+sudo apt install -y nginx
+sudo systemctl enable --now nginx
+sudo apt update
+sudo apt install -y fontconfig openjdk-21-jre git
+java -version
+sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
+echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/" | sudo tee /etc/apt/sources.list.d/jenkins.list > /dev/null
+sudo apt update
+sudo apt install -y jenkins
+sudo systemctl enable --now jenkins
+sudo systemctl status jenkins
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+# Open http://localhost:8080 > paste the password > Install suggested plugins > create admin user
+sudo chown -R jenkins:jenkins /var/www/html
+sudo systemctl restart jenkins
+
+# Jenkins > Manage Jenkins > Plugins > Available plugins: install
+#   'GitHub' (comes with suggested plugins), 'Pipeline', 'GitHub Notify Step'  > restart Jenkins
+
+# Create the GitHub repository (jenkins-github-demo) with the web app and Jenkinsfile
+mkdir jenkins-github-demo && cd jenkins-github-demo
+git init -b main
+cat > index.html <<'EOF'
+<!DOCTYPE html>
+<html>
+<head><title>DevOps Demo</title></head>
+<body>
+<h1>Hello, World! - DevOps Practical</h1>
+<p>Version 1</p>
+</body>
+</html>
+EOF
+
+cat > Jenkinsfile <<'EOF'
+pipeline {
+    agent any
+    triggers {
+        githubPush()
+    }
+    stages {
+        stage('Clone') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'mkdir -p build'
+                sh 'cp index.html build/'
+            }
+        }
+        stage('Archive') {
+            steps {
+                archiveArtifacts artifacts: 'build/**', fingerprint: true
+            }
+        }
+        stage('Deploy') {
+            steps {
+                sh 'cp -f build/index.html /var/www/html/index.html'
+            }
+        }
+    }
+    post {
+        success {
+            githubNotify context: 'jenkins/build', status: 'SUCCESS', description: 'Build and deploy succeeded', credentialsId: 'github-token', account: 'YOUR_USERNAME', repo: 'jenkins-github-demo', sha: env.GIT_COMMIT
+        }
+        failure {
+            githubNotify context: 'jenkins/build', status: 'FAILURE', description: 'Build failed', credentialsId: 'github-token', account: 'YOUR_USERNAME', repo: 'jenkins-github-demo', sha: env.GIT_COMMIT
+        }
+    }
+}
+EOF
+
+git add .
+git commit -m "Add web app and Jenkinsfile"
+git remote add origin https://github.com/YOUR_USERNAME/jenkins-github-demo.git
+git push -u origin main
+
+# ===== TASK 2: Pipeline - clone, build, archive, notify GitHub =====
+# (a) GitHub token for status updates:
+#     GitHub > Settings > Developer settings > Personal access tokens > scope: repo:status (or repo)
+#     Jenkins > Manage Jenkins > Credentials > Global > Add Credentials
+#       Kind: Username with password   Username: YOUR_USERNAME   Password: <token>   ID: github-token
+# (b) Jenkins > New Item > name: jenkins-github-demo > Pipeline > OK
+#       Build Triggers: tick 'GitHub hook trigger for GITScm polling'
+#       Pipeline > Definition: Pipeline script from SCM > SCM: Git
+#       Repository URL: https://github.com/YOUR_USERNAME/jenkins-github-demo.git > Branch: */main
+#       Script Path: Jenkinsfile > Save
+# (c) Click 'Build Now'. Stages: Clone > Build > Archive > Deploy.
+#     The build page lists the archived artifact build/index.html.
+#     In the post section the pipeline notifies GitHub (githubNotify) - the commit on GitHub shows
+#     the status 'jenkins/build'.
+
+# ===== TASK 3: Deployment step and webhook =====
+# The Deploy stage copies the built file to the local web server:
+#     sh 'cp -f build/index.html /var/www/html/index.html'
+# Webhook (Jenkins is on localhost, so expose it with ngrok):
+sudo snap install ngrok
+ngrok config add-authtoken YOUR_NGROK_TOKEN
+ngrok http 8080
+# GitHub repo > Settings > Webhooks > Add webhook
+#   Payload URL : https://<your-ngrok-url>/github-webhook/
+#   Content type: application/json    Events: Just the push event
+
+# Test: push a change and watch Jenkins build and deploy automatically
+cd jenkins-github-demo
+sed -i 's/Version 1/Version 2/' index.html
+git add index.html
+git commit -m "Update page to version 2"
+git push origin main
+curl http://localhost
+# The page shows 'Version 2' and the commit on GitHub shows the green Jenkins status.

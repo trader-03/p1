@@ -1,0 +1,110 @@
+SLIP NO. 12 - Q.1
+Question: Applying CI Principles to Web Development Using Jenkins and Git.
+======================================================================
+
+CI principle: every change pushed to the shared repository is automatically built and tested
+by a CI server (Jenkins), so errors are found early.
+
+# STEP 1: Install Jenkins and open it
+sudo apt update
+sudo apt install -y fontconfig openjdk-21-jre git
+java -version
+sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
+echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/" | sudo tee /etc/apt/sources.list.d/jenkins.list > /dev/null
+sudo apt update
+sudo apt install -y jenkins
+sudo systemctl enable --now jenkins
+sudo systemctl status jenkins
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+# Open http://localhost:8080 > paste the password > Install suggested plugins > create admin user
+
+# STEP 2: Create a GitHub repository (devops-ci) containing the web project, test and Jenkinsfile
+mkdir devops-ci && cd devops-ci
+git init -b main
+cat > index.html <<'EOF'
+<!DOCTYPE html>
+<html>
+<head><title>DevOps Demo</title></head>
+<body>
+<h1>Hello, World! - DevOps Practical</h1>
+<p>Version 1</p>
+</body>
+</html>
+EOF
+
+cat > test.sh <<'EOF'
+#!/bin/bash
+if grep -q "<h1>" index.html; then
+  echo "Test passed"
+else
+  echo "Test failed"
+  exit 1
+fi
+EOF
+
+cat > Jenkinsfile <<'EOF'
+pipeline {
+    agent any
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'ls -l'
+                sh 'test -f index.html'
+            }
+        }
+        stage('Test') {
+            steps {
+                sh 'chmod +x test.sh'
+                sh './test.sh'
+            }
+        }
+    }
+    post {
+        success {
+            archiveArtifacts artifacts: 'index.html'
+            echo 'CI passed'
+        }
+        failure {
+            echo 'CI failed'
+        }
+    }
+}
+EOF
+
+git add .
+git commit -m "Add web page, test script and Jenkinsfile"
+git remote add origin https://github.com/YOUR_USERNAME/devops-ci.git
+git push -u origin main
+# (Use a Personal Access Token as the password; make the repository Public so Jenkins can clone it.)
+
+# STEP 3: Create the Jenkins job (Jenkins web UI)
+#  New Item > name: web-ci > Pipeline > OK
+#  Build Triggers: tick 'Poll SCM' > Schedule: H/2 * * * *   (checks Git every 2 minutes)
+#  Pipeline > Definition: Pipeline script from SCM > SCM: Git
+#  Repository URL: https://github.com/YOUR_USERNAME/devops-ci.git > Branch: */main
+#  Script Path: Jenkinsfile > Save
+
+# STEP 4: Run the first build
+#  Click 'Build Now' > open the build > Console Output
+#  Stages Checkout, Build and Test pass; the build is SUCCESS; artifact index.html is archived.
+
+# STEP 5: Prove continuous integration - push a change, Jenkins builds automatically
+cd devops-ci
+sed -i 's/Version 1/Version 2/' index.html
+git add index.html
+git commit -m "Update page to version 2"
+git push origin main
+# Within 2 minutes a new build starts automatically in Jenkins.
+
+# STEP 6: Prove that CI catches errors - break the test and push
+sed -i 's/<h1>/<h2>/; s/<\/h1>/<\/h2>/' index.html
+git commit -am "Break the page on purpose"
+git push origin main
+# The Test stage fails and the build turns RED. Revert the change and push to get GREEN again:
+git revert --no-edit HEAD
+git push origin main

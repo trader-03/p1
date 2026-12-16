@@ -1,0 +1,76 @@
+SLIP NO. 9 - Q.2
+Question: Explain how to set up and manage dependencies in a Maven project. Describe the structure of a pom.xml file, adding dependencies, and how Maven handles build automation for tasks like compiling code, running tests, and generating JAR files.
+======================================================================
+
+1. WHAT IS MAVEN
+Maven is a build automation and dependency management tool for Java. It uses a
+Project Object Model (pom.xml) that describes the project, its dependencies and how to build it
+("convention over configuration").
+
+2. STANDARD DIRECTORY STRUCTURE
+demo-app/
+  pom.xml
+  src/main/java        application source code
+  src/main/resources   configuration files
+  src/test/java        unit tests
+  target/              build output (classes, JAR) created by Maven
+
+3. STRUCTURE OF pom.xml
+  <project>              root element
+    <modelVersion>       always 4.0.0
+    <groupId>            organisation/package id          (com.example)
+    <artifactId>         project name                      (demo-app)
+    <version>            project version                   (1.0-SNAPSHOT)
+    <packaging>          jar / war / pom                   (jar)
+    <properties>         variables, e.g. compiler release and encoding
+    <dependencies>       libraries the project needs
+    <build><plugins>     plugins that do the work (compiler, surefire, jar)
+    <repositories>       extra repositories (Maven Central is the default)
+  groupId + artifactId + version = the unique coordinates (GAV) of an artifact.
+
+4. ADDING A DEPENDENCY
+Search the library on https://search.maven.org, copy its coordinates into <dependencies>:
+  <dependency>
+    <groupId>org.apache.commons</groupId>
+    <artifactId>commons-lang3</artifactId>
+    <version>3.14.0</version>
+  </dependency>
+Maven downloads the JAR (and its own dependencies - transitive dependencies) from
+Maven Central into the local repository ~/.m2/repository and adds it to the classpath.
+
+5. DEPENDENCY SCOPES
+  compile  (default) available everywhere, packaged
+  provided needed to compile, supplied by the runtime (e.g. servlet API)
+  runtime  needed only at run time (e.g. JDBC driver)
+  test     only for tests (e.g. JUnit) - not packaged
+
+6. MANAGING DEPENDENCIES - USEFUL COMMANDS
+  mvn dependency:tree       show all direct and transitive dependencies
+  mvn dependency:analyze    find unused / undeclared dependencies
+  mvn versions:display-dependency-updates   show newer versions
+  <dependencyManagement>    section to fix versions centrally in multi-module projects
+  <exclusions>              remove an unwanted transitive dependency
+
+7. BUILD LIFECYCLE (build automation)
+Default lifecycle phases run in order, and running a phase runs all the earlier ones:
+  validate > compile > test > package > verify > install > deploy
+  mvn compile   -> maven-compiler-plugin compiles src/main/java to target/classes
+  mvn test      -> maven-surefire-plugin runs JUnit tests from src/test/java
+  mvn package   -> maven-jar-plugin builds target/demo-app-1.0-SNAPSHOT.jar
+  mvn install   -> copies the JAR to the local repository ~/.m2
+  mvn deploy    -> uploads the JAR to a remote repository
+Clean lifecycle: mvn clean deletes the target/ folder.
+Typical full command: mvn clean package
+
+8. EXAMPLE COMMANDS
+  mvn clean compile
+  mvn test
+  mvn clean package
+  ls target/*.jar
+  java -jar target/demo-app-1.0-SNAPSHOT.jar
+
+9. ADVANTAGES
+Automatic dependency download, same build on every machine, integrates with Jenkins/CI,
+plugins for testing, packaging and reporting.
+
+A complete sample pom.xml is in the q_files folder / the project folder of the Maven practical.

@@ -1,0 +1,36 @@
+SLIP NO. 1 - Q.1
+Question: Create a simple project using any programming language and perform some operation on the project using git. Make your project a git repository, add your file to the staging area and commit changes with a descriptive message.
+======================================================================
+
+# STEP 1: Configure git identity (one time)
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+
+# STEP 2: Create a simple project (Python program)
+mkdir student-project && cd student-project
+cat > hello.py <<'EOF'
+print("Hello, DevOps!")
+EOF
+python3 hello.py
+
+# STEP 3: Make the project a git repository
+git init -b main
+git status
+
+# STEP 4: Add the file to the staging area
+git add hello.py
+git status
+
+# STEP 5: Commit with a descriptive message
+git commit -m "Add hello.py: initial program that prints a greeting"
+
+# STEP 6: Perform more operations - modify, view changes, stage and commit
+echo 'print("Welcome to Git")' >> hello.py
+git status
+git diff
+git add hello.py
+git commit -m "Update hello.py: add welcome message"
+
+# STEP 7: View the history
+git log --oneline
+git show --stat

@@ -1,0 +1,31 @@
+pipeline {
+    agent any
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'ls -l'
+                sh 'test -f index.html'
+            }
+        }
+        stage('Test') {
+            steps {
+                sh 'chmod +x test.sh'
+                sh './test.sh'
+            }
+        }
+    }
+    post {
+        success {
+            archiveArtifacts artifacts: 'index.html'
+            echo 'CI passed'
+        }
+        failure {
+            echo 'CI failed'
+        }
+    }
+}

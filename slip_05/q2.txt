@@ -1,0 +1,63 @@
+SLIP NO. 5 - Q.2
+Question: Create a simple project, push it to a remote repository on GitHub, and create a new branch. Merge this branch into the main branch and display a chronological history of commits. Pull the changes on your local machine.
+======================================================================
+
+# STEP 1: Create an empty remote repository on GitHub (in the browser)
+# GitHub > '+' (top right) > New repository > name: devops-demo > Public > do NOT add README/.gitignore > Create repository
+
+# STEP 2: Authentication note
+# GitHub does not accept account passwords for git push.
+# When asked for a password, paste a Personal Access Token
+# (GitHub > Settings > Developer settings > Personal access tokens, scope: repo).
+# Alternative: SSH key, or run: gh auth login
+
+# STEP 3: Configure git identity (one time)
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+
+# STEP 4: Create the simple project and make the first commit
+mkdir devops-demo && cd devops-demo
+cat > index.html <<'EOF'
+<h1>DevOps Demo</h1>
+EOF
+cat > README.md <<'EOF'
+# DevOps Demo
+Simple project created for the DevOps practical.
+EOF
+git init -b main
+git add .
+git commit -m "Initial commit: add index.html and README.md"
+
+# STEP 5: Connect to the GitHub repository and push main
+git remote add origin https://github.com/YOUR_USERNAME/devops-demo.git
+git remote -v
+git push -u origin main
+
+# STEP 6: Create a new branch, make a change, commit and push it
+git checkout -b feature-header
+cat >> index.html <<'EOF'
+<p>This line was added on the feature-header branch.</p>
+EOF
+git add index.html
+git commit -m "Add paragraph on feature-header branch"
+git push -u origin feature-header
+git branch -a
+
+# STEP 7: Merge the branch into main and push
+git checkout main
+git merge --no-ff feature-header -m "Merge branch 'feature-header' into main"
+git push origin main
+
+# STEP 8: Display the chronological history of commits
+git log --oneline --graph --decorate --all
+# oldest commit first (chronological order):
+git log --reverse --pretty=format:"%h | %an | %ad | %s" --date=short
+
+# STEP 9: Pull the changes on your local machine
+# On the GitHub website: open README.md > Edit > add a new line of text > Commit directly to main.
+# Back in the terminal this makes the remote one commit ahead of the local main:
+git fetch origin
+git status
+git pull origin main
+git log --oneline --graph --decorate
+cat README.md

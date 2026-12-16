@@ -1,0 +1,54 @@
+SLIP NO. 11 - Q.1
+Question: Containerize a basic application and deploy it using Docker.
+======================================================================
+
+# STEP 1: Install Docker and verify
+sudo apt update
+sudo apt install -y docker.io
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER
+newgrp docker
+docker --version
+docker run hello-world
+
+# STEP 2: Create a basic application (Python web server)
+mkdir docker-app && cd docker-app
+cat > app.py <<'EOF'
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(b"Hello from a containerized Python application!\n")
+
+
+HTTPServer(("0.0.0.0", 5000), Handler).serve_forever()
+EOF
+
+# STEP 3: Create the Dockerfile
+cat > Dockerfile <<'EOF'
+FROM python:3.12-slim
+WORKDIR /app
+COPY app.py .
+EXPOSE 5000
+CMD ["python", "app.py"]
+EOF
+
+# STEP 4: Build the image
+docker build -t python-app:1.0 .
+docker images
+
+# STEP 5: Deploy - run the container, host port 8080 -> container port 5000
+docker run -d -p 8080:5000 --name python-app-container python-app:1.0
+docker ps
+
+# STEP 6: Test the deployed application
+curl http://localhost:8080
+
+# STEP 7: View logs, then stop and remove
+docker logs python-app-container
+docker stop python-app-container
+docker rm python-app-container

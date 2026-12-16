@@ -1,0 +1,56 @@
+SLIP NO. 4 - Q.2
+Question: Create a simple project and use Git commands to check the status, view log history, see differences between the working directory and the last commit, make a commit and display a chronological history of commits.
+======================================================================
+
+# STEP 1: Configure git identity (one time)
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+
+# STEP 2: Create a simple project and initialise git
+mkdir git-demo && cd git-demo
+git init -b main
+cat > calc.py <<'EOF'
+def add(a, b):
+    return a + b
+
+print(add(2, 3))
+EOF
+
+# STEP 3: Check the status (calc.py is untracked)
+git status
+
+# STEP 4: Stage and make the first commit
+git add calc.py
+git status
+git commit -m "Add calc.py with add function"
+
+# STEP 5: View the log history
+git log
+git log --oneline
+
+# STEP 6: Modify the file, then check status
+cat >> calc.py <<'EOF'
+
+def sub(a, b):
+    return a - b
+
+print(sub(5, 2))
+EOF
+git status
+
+# STEP 7: See differences between the working directory and the last commit
+git diff
+git diff HEAD
+
+# STEP 8: Stage the change and check differences of the staged file
+git add calc.py
+git diff --staged
+
+# STEP 9: Make the commit
+git commit -m "Add sub function to calc.py"
+
+# STEP 10: Display the chronological history of commits
+git log --oneline
+# oldest first (chronological order):
+git log --reverse --pretty=format:"%h | %an | %ad | %s" --date=short
+git show --stat HEAD

@@ -1,0 +1,54 @@
+VIVA QUESTIONS AND ANSWERS (Q.3 - 4 marks)
+
+GIT
+1. What is Git?  A distributed version control system that tracks changes in files.
+2. Git vs GitHub?  Git is the tool on your machine; GitHub/GitLab/Bitbucket are online services hosting Git repositories.
+3. What is a repository?  A folder tracked by Git (the hidden .git directory stores the history).
+4. Working directory, staging area, repository?  Files you edit / files marked with git add for the next commit / committed history.
+5. git init, git add, git commit?  Create a repository / stage changes / save a snapshot with a message.
+6. git clone vs git pull vs git fetch?  Copy a remote repo / fetch and merge remote changes / fetch only, no merge.
+7. git push -u origin main?  Upload local main to the remote origin and set it as the upstream branch.
+8. What is a branch?  An independent line of development; git checkout -b name (or git switch -c name) creates and switches.
+9. What is merging?  Combining changes of one branch into another (git merge). Fast-forward merge moves the pointer; --no-ff creates a merge commit.
+10. What is a merge conflict?  Both branches changed the same lines; you edit the file, git add, git commit.
+11. git status / git diff / git log?  Show file state / show changes / show commit history (--oneline, --graph, --reverse).
+12. How do you see chronological history?  git log --reverse (oldest first) or git log --oneline --graph --decorate.
+13. What is origin?  Default name of the remote repository.
+14. What is a pull request / merge request?  A request to merge a branch into another, with review and comments (GitHub/Bitbucket: pull request, GitLab: merge request).
+15. What is .gitignore?  File listing patterns Git should not track.
+16. git revert vs git reset?  Revert creates a new commit that undoes a commit; reset moves the branch pointer back.
+17. What is HEAD?  Pointer to the current commit/branch.
+
+MAVEN
+18. What is Maven?  Build automation and dependency management tool for Java based on pom.xml.
+19. What is pom.xml?  Project Object Model file: coordinates, dependencies, plugins, properties.
+20. What are groupId, artifactId, version?  Unique coordinates of an artifact.
+21. Maven lifecycle phases?  validate, compile, test, package, verify, install, deploy (clean is a separate lifecycle).
+22. Where does Maven store downloaded dependencies?  Local repository ~/.m2/repository; remote default is Maven Central.
+23. What is a dependency scope?  compile, provided, runtime, test - when the dependency is on the classpath.
+24. mvn package vs mvn install?  Package builds the JAR in target/; install also copies it to ~/.m2.
+25. Which plugin runs tests?  maven-surefire-plugin.
+
+DOCKER
+26. What is Docker?  Platform to package an application with its dependencies into containers.
+27. Image vs container?  Image is a read-only template; container is a running instance of an image.
+28. What is a Dockerfile?  Text file with instructions (FROM, COPY, RUN, EXPOSE, CMD) to build an image.
+29. docker build / run / ps / stop / rm?  Build image / start container / list running containers / stop / delete container.
+30. What does -p 8080:80 do?  Maps host port 8080 to container port 80.
+31. Container vs virtual machine?  Containers share the host kernel and are lightweight; VMs run a full guest OS.
+32. What is Docker Hub?  Public registry of images (nginx, python, ...).
+33. What does -d mean?  Run the container detached (in the background).
+
+JENKINS / CI-CD
+34. What is CI?  Developers merge code frequently; every change is automatically built and tested.
+35. What is CD?  Continuous Delivery/Deployment - tested builds are automatically released/deployed.
+36. What is Jenkins?  Open-source automation server for CI/CD, runs on port 8080.
+37. What is a Jenkinsfile?  Pipeline-as-code file (declarative pipeline: pipeline, agent, stages, steps, post).
+38. Freestyle job vs Pipeline job?  Freestyle is configured through the UI; Pipeline is defined in code.
+39. What is a webhook?  HTTP callback sent by GitHub on a push so Jenkins starts a build immediately (URL: /github-webhook/).
+40. Webhook vs Poll SCM?  Webhook is pushed instantly by GitHub; Poll SCM makes Jenkins check Git on a schedule.
+41. What does Execute shell do?  Runs shell commands as a build step in a Freestyle job.
+42. Where is the initial Jenkins password?  /var/lib/jenkins/secrets/initialAdminPassword
+43. How can GitHub reach a Jenkins on localhost?  Expose it with a tunnel such as ngrok.
+44. What is a workspace / artifact?  Folder where Jenkins builds / file produced by a build and archived (archiveArtifacts).
+45. What is DevOps?  Culture and practices combining development and operations to deliver software faster and more reliably.

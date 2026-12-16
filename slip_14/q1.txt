@@ -1,0 +1,62 @@
+SLIP NO. 14 - Q.1
+Question: Bitbucket Repository Management. Task 1: create and configure a repository, clone, add README.md and push. Task 2: set up access controls (Read, then Write), document the changes in a file and push. Task 3: create branch feature/update-readme, update README.md, push, create a pull request and merge it after review.
+======================================================================
+
+# ===== TASK 1: Create and configure a Bitbucket repository =====
+# Bitbucket > Create > Repository > name: devops-bitbucket-demo
+#   description: Repository for DevOps practical > Include a README: No > Create repository
+# Bitbucket Cloud no longer accepts account passwords or app passwords.
+# Create an API token: Profile > Account settings > Security > Create and manage API tokens
+# > Create API token with scopes (read:repository:bitbucket, write:repository:bitbucket,
+# read:pullrequest:bitbucket, write:pullrequest:bitbucket).
+# For git over HTTPS: username = your Atlassian account email, password = the API token.
+# If HTTPS is rejected, use an SSH key (Personal settings > SSH keys) and the git@bitbucket.org:... URL.
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+
+git clone https://bitbucket.org/YOUR_WORKSPACE/devops-bitbucket-demo.git
+cd devops-bitbucket-demo
+cat > README.md <<'EOF'
+# DevOps Bitbucket Demo
+Repository created for the DevOps practical.
+EOF
+git add README.md
+git commit -m "Add README.md"
+git push -u origin main
+
+# ===== TASK 2: Access controls =====
+# In Bitbucket: Repository settings > User and group access
+#  1. Type the collaborator's email/name > select permission 'Read' > Add
+#  2. Collaborator can clone/pull but a push is rejected
+#  3. Change the collaborator's permission from 'Read' to 'Write' > Save
+#  4. Collaborator can now push to the repository
+cat > ACCESS.md <<'EOF'
+# Access Control Changes
+| Step | User | Permission |
+|------|------|------------|
+| 1 | collaborator@example.com | Read (can clone and pull only) |
+| 2 | collaborator@example.com | Changed to Write (can push) |
+EOF
+git add ACCESS.md
+git commit -m "Document access control changes"
+git push origin main
+
+# ===== TASK 3: Working with branches =====
+git checkout -b feature/update-readme
+cat >> README.md <<'EOF'
+
+Updated on the feature/update-readme branch.
+EOF
+git add README.md
+git commit -m "Update README.md on feature/update-readme"
+git push -u origin feature/update-readme
+
+# In the Bitbucket web interface:
+#  1. Pull requests > Create pull request
+#  2. Source: feature/update-readme   Destination: main
+#  3. Add reviewer, review the Diff, add a comment, Approve
+#  4. Merge > Merge commit > Merge
+
+git checkout main
+git pull origin main
+git log --oneline --graph --decorate

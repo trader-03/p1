@@ -1,0 +1,117 @@
+SLIP NO. 4 - Q.1
+Question: Configure Maven to compile the code, run tests, and generate artifacts like JAR files.
+======================================================================
+
+# STEP 1: Install JDK and Maven
+sudo apt update
+sudo apt install -y default-jdk maven
+mvn -version
+
+# STEP 2: Create the project structure
+mkdir -p demo-app/src/main/java/com/example demo-app/src/test/java/com/example
+cd demo-app
+
+# STEP 3: POM with JUnit dependency and compiler, surefire (tests) and jar plugins
+cat > pom.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.example</groupId>
+  <artifactId>demo-app</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <packaging>jar</packaging>
+  <name>demo-app</name>
+  <properties>
+    <maven.compiler.release>11</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.10.2</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.2.5</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.4.1</version>
+        <configuration>
+          <archive>
+            <manifest>
+              <mainClass>com.example.App</mainClass>
+            </manifest>
+          </archive>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+EOF
+
+# STEP 4: Application code
+cat > src/main/java/com/example/App.java <<'EOF'
+package com.example;
+
+public class App {
+    public static int add(int a, int b) {
+        return a + b;
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Hello, Maven! 2 + 3 = " + add(2, 3));
+    }
+}
+EOF
+
+# STEP 5: Unit tests
+cat > src/test/java/com/example/AppTest.java <<'EOF'
+package com.example;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
+public class AppTest {
+    @Test
+    public void testAdd() {
+        assertEquals(5, App.add(2, 3));
+    }
+
+    @Test
+    public void testAddNegative() {
+        assertEquals(-1, App.add(2, -3));
+    }
+}
+EOF
+
+# STEP 6: Compile
+mvn clean compile
+
+# STEP 7: Run the tests (surefire plugin)
+mvn test
+
+# STEP 8: Package - runs compile, test and then builds the JAR in target/
+mvn clean package
+ls -l target/*.jar
+
+# STEP 9: Run the generated JAR
+java -jar target/demo-app-1.0-SNAPSHOT.jar
+
+# Optional: install the JAR in the local repository (~/.m2)
+mvn install

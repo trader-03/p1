@@ -1,0 +1,78 @@
+SLIP NO. 24 - Q.1
+Question: Create CI using a Webhook and deploy a project using Jenkins Execute shell.
+======================================================================
+
+# STEP 1: Install Nginx (local web server) and Jenkins
+sudo apt update
+sudo apt install -y nginx
+sudo systemctl enable --now nginx
+sudo apt update
+sudo apt install -y fontconfig openjdk-21-jre git
+java -version
+sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
+echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/" | sudo tee /etc/apt/sources.list.d/jenkins.list > /dev/null
+sudo apt update
+sudo apt install -y jenkins
+sudo systemctl enable --now jenkins
+sudo systemctl status jenkins
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+# Open http://localhost:8080 > paste the password > Install suggested plugins > create admin user
+sudo chown -R jenkins:jenkins /var/www/html
+sudo systemctl restart jenkins
+
+# STEP 2: Create the GitHub repository (webhook-demo) with a simple project
+mkdir webhook-demo && cd webhook-demo
+git init -b main
+cat > index.html <<'EOF'
+<!DOCTYPE html>
+<html>
+<head><title>DevOps Demo</title></head>
+<body>
+<h1>Hello, World! - DevOps Practical</h1>
+<p>Version 1</p>
+</body>
+</html>
+EOF
+
+git add .
+git commit -m "Add index.html"
+git remote add origin https://github.com/YOUR_USERNAME/webhook-demo.git
+git push -u origin main
+
+# STEP 3: Create the Jenkins job (Jenkins web UI)
+#  New Item > name: webhook-job > Freestyle project > OK
+#  Source Code Management > Git > Repository URL: https://github.com/YOUR_USERNAME/webhook-demo.git
+#                                 Branch Specifier: */main
+#  Build Triggers > tick 'GitHub hook trigger for GITScm polling'
+#  Build Steps > Add build step > Execute shell > paste:
+#
+#     echo "Building and deploying build number $BUILD_NUMBER"
+#     test -f index.html
+#     cp -f index.html /var/www/html/index.html
+#     ls -l /var/www/html
+#
+#  Save
+
+# STEP 4: Create the webhook in GitHub
+# GitHub cannot reach http://localhost:8080, so expose Jenkins with ngrok:
+sudo snap install ngrok
+ngrok config add-authtoken YOUR_NGROK_TOKEN
+ngrok http 8080
+# GitHub repo > Settings > Webhooks > Add webhook
+#   Payload URL : https://<your-ngrok-url>/github-webhook/
+#   Content type: application/json
+#   Events      : Just the push event > Add webhook
+# (Without ngrok: Build Triggers > Poll SCM > H/2 * * * *)
+
+# STEP 5: Test the CI - push a change
+cd webhook-demo
+sed -i 's/Version 1/Version 2/' index.html
+git add index.html
+git commit -m "Update page to version 2"
+git push origin main
+# The webhook fires, Jenkins builds automatically and Execute shell deploys the file.
+
+# STEP 6: Verify
+# Jenkins > webhook-job > Console Output ends with 'Finished: SUCCESS'
+curl http://localhost
+# The page now shows 'Version 2'.

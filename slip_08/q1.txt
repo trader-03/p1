@@ -1,0 +1,47 @@
+SLIP NO. 8 - Q.1
+Question: Create a new file on a separate branch, make some changes to this file, and then merge these changes into the main branch using the Bitbucket interface.
+======================================================================
+
+# STEP 1: Create a repository on Bitbucket and clone it
+# Bitbucket > Create > Repository > name: bitbucket-merge > Include a README: Yes > Create repository
+# Bitbucket Cloud no longer accepts account passwords or app passwords.
+# Create an API token: Profile > Account settings > Security > Create and manage API tokens
+# > Create API token with scopes (read:repository:bitbucket, write:repository:bitbucket,
+# read:pullrequest:bitbucket, write:pullrequest:bitbucket).
+# For git over HTTPS: username = your Atlassian account email, password = the API token.
+# If HTTPS is rejected, use an SSH key (Personal settings > SSH keys) and the git@bitbucket.org:... URL.
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git clone https://bitbucket.org/YOUR_WORKSPACE/bitbucket-merge.git
+cd bitbucket-merge
+
+# STEP 2: Create a separate branch, create a new file and commit
+git checkout -b feature-file
+cat > notes.txt <<'EOF'
+First version of notes.txt
+EOF
+git add notes.txt
+git commit -m "Add notes.txt"
+
+# STEP 3: Make some changes to the file and commit again
+cat >> notes.txt <<'EOF'
+Second line added after review.
+EOF
+git add notes.txt
+git commit -m "Update notes.txt with a second line"
+
+# STEP 4: Push the branch to Bitbucket
+git push -u origin feature-file
+
+# STEP 5: Merge into main using the Bitbucket interface
+#  1. Pull requests > Create pull request
+#  2. Source: feature-file   Destination: main   > Create pull request
+#  3. Check the Diff tab (notes.txt appears as a new file) > Approve
+#  4. Click Merge > Merge commit > Merge
+#  (Alternative without CLI: Source > choose a branch > Add file / edit file in the browser.)
+
+# STEP 6: Verify locally
+git checkout main
+git pull origin main
+cat notes.txt
+git log --oneline --graph --decorate

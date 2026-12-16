@@ -1,0 +1,43 @@
+SLIP NO. 17 - Q.1
+Question: Bitbucket Repository and Branch Management. Task 1: create a repository on Bitbucket and clone it locally; create a branch development, add a new file, commit and push it to the development branch. Task 2: create a pull request to merge development into main, assign a reviewer (or self-review), comment and merge.
+======================================================================
+
+# ===== TASK 1: Repository setup and branching =====
+# Bitbucket > Create > Repository > name: bitbucket-demo > Include a README: Yes > Create repository
+# Bitbucket Cloud no longer accepts account passwords or app passwords.
+# Create an API token: Profile > Account settings > Security > Create and manage API tokens
+# > Create API token with scopes (read:repository:bitbucket, write:repository:bitbucket,
+# read:pullrequest:bitbucket, write:pullrequest:bitbucket).
+# For git over HTTPS: username = your Atlassian account email, password = the API token.
+# If HTTPS is rejected, use an SSH key (Personal settings > SSH keys) and the git@bitbucket.org:... URL.
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+
+git clone https://bitbucket.org/YOUR_WORKSPACE/bitbucket-demo.git
+cd bitbucket-demo
+git branch
+
+git checkout -b development
+cat > feature.txt <<'EOF'
+New feature added on the development branch.
+EOF
+git add feature.txt
+git commit -m "Add feature.txt on development branch"
+git push -u origin development
+
+# ===== TASK 2: Pull request and code review =====
+# In the Bitbucket web interface:
+#  1. Open the repository > Pull requests > Create pull request
+#  2. Source branch: development   Destination branch: main
+#  3. Title: "Add feature.txt"  Description: short explanation of the change
+#  4. Reviewers: choose a reviewer (or yourself for self-review)  > Create pull request
+#  5. Open the Diff tab > click '+' next to a line > write a comment > Save
+#  6. Click Approve (reviewer)
+#  7. Click Merge > choose merge strategy (Merge commit) > Merge
+#  8. Tick 'Close source branch' if you want to delete the development branch
+
+# Pull the merged result locally and verify
+git checkout main
+git pull origin main
+git log --oneline --graph --decorate
+ls

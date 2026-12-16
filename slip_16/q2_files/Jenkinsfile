@@ -1,0 +1,31 @@
+pipeline {
+    agent any
+    triggers {
+        githubPush()
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'test -f index.html'
+                echo 'Build OK'
+            }
+        }
+        stage('Test') {
+            steps {
+                sh 'grep -q "<h1>" index.html'
+                echo 'Test OK'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                sh 'cp -f index.html /var/www/html/index.html'
+                echo 'Deployed to local web server'
+            }
+        }
+    }
+}

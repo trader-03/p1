@@ -1,0 +1,44 @@
+SLIP NO. 10 - Q.2
+Question: Git and GitHub Repository Management. Task 1: create project.md in a local repository, initialize, add, commit and push to GitHub. Task 2: create feature-branch, change project.md, commit, switch back to main, merge feature-branch into main and push the updated main to GitHub.
+======================================================================
+
+# PREPARATION: create an empty repository named my-project on GitHub (no README), then:
+# GitHub does not accept account passwords for git push.
+# When asked for a password, paste a Personal Access Token
+# (GitHub > Settings > Developer settings > Personal access tokens, scope: repo).
+# Alternative: SSH key, or run: gh auth login
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+
+# ===== TASK 1: Repository setup and initial commit =====
+mkdir my-project && cd my-project
+cat > project.md <<'EOF'
+# My Project
+A hypothetical project used to practise Git and GitHub.
+EOF
+git init -b main
+git add project.md
+git commit -m "Add project.md with project description"
+git remote add origin https://github.com/YOUR_USERNAME/my-project.git
+git push -u origin main
+
+# ===== TASK 2: Branching and merging =====
+git checkout -b feature-branch
+cat >> project.md <<'EOF'
+
+## Features
+- User login
+- Dashboard
+EOF
+git add project.md
+git commit -m "Add features section to project.md"
+
+git checkout main
+git merge feature-branch
+git push origin main
+
+# Verify the merge is reflected
+git log --oneline --graph --decorate --all
+git status
+# Check on GitHub: project.md on the main branch now contains the Features section.
+# (Use 'git merge --no-ff feature-branch' if you want a separate merge commit.)
